@@ -13985,15 +13985,15 @@ body:not(.has-rail) .rail-toggle{display:none;}
     const [mode, setMode] = useState("mine");
     const query = q.trim().toLowerCase();
     const mineMode = mode === "mine";
-    const serverHits = query && mineMode ? servers.filter((s) => s.name.toLowerCase().includes(query)) : [];
-    const channelHits = query && mineMode ? servers.flatMap((s) => (s.channels || []).filter((c) => c.name.toLowerCase().includes(query)).map((c) => ({ ...c, serverName: s.name, serverId: s.id }))) : [];
+    const serverHits = query && mineMode ? servers.filter((s) => (s.name || "").toLowerCase().includes(query)) : [];
+    const channelHits = query && mineMode ? servers.flatMap((s) => (s.channels || []).filter((c) => (c.name || "").toLowerCase().includes(query)).map((c) => ({ ...c, serverName: s.name, serverId: s.id }))) : [];
     const messageHits = query && mineMode ? servers.flatMap((s) => (s.channels || []).flatMap((c) => (c.messages || []).filter((m) => !m.deleted && (m.text || "").toLowerCase().includes(query)).map((m) => ({ ...m, serverName: s.name, serverId: s.id, channelId: c.id, channelName: c.name })))).sort((a, b) => (b.id || "").localeCompare(a.id || "")).slice(0, 30) : [];
     const noHits = query && mineMode && serverHits.length === 0 && channelHits.length === 0 && messageHits.length === 0;
     const myIds = {};
     servers.forEach((s) => {
       myIds[s.id] = true;
     });
-    const globalHits = query && !mineMode ? (globalServers || []).filter((s) => s.name.toLowerCase().includes(query) || (s.desc || "").toLowerCase().includes(query)) : [];
+    const globalHits = query && !mineMode ? (globalServers || []).filter((s) => (s.name || "").toLowerCase().includes(query) || (s.desc || "").toLowerCase().includes(query)) : [];
     const noGlobalHits = query && !mineMode && globalHits.length === 0;
     function snippet(text) {
       const idx = text.toLowerCase().indexOf(query);
@@ -14463,7 +14463,8 @@ body:not(.has-rail) .rail-toggle{display:none;}
       if (!state.authed || !window.fbDb) return;
       const unsub = serversCol().onSnapshot((snap) => {
         setGlobalServers(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
-      }, () => {
+      }, (err) => {
+        showToast("\u0413\u043B\u043E\u0431\u0430\u043B\u044C\u043D\u044B\u0439 \u043F\u043E\u0438\u0441\u043A \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D: " + err.message);
       });
       return unsub;
     }, [state.authed]);
